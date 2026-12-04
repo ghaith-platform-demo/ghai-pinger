@@ -1,7 +1,7 @@
 name: keep-awake
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -11,16 +11,15 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
-      - name: Ping healthz
+      - name: Keep the service awake for 5h40m
         run: |
           set -u
           url="https://ghai-bot-hosting-vip.onrender.com/healthz"
-          for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "$url" || true)
-            echo "attempt $i -> $code"
-            if [ "$code" = "200" ]; then exit 0; fi
-            sleep 20
+          end=$((SECONDS + 20400))
+          while [ $SECONDS -lt $end ]; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 40 "$url" || true)
+            echo "$(date -u +%H:%M:%S) $url -> $code"
+            sleep 300
           done
-          exit 1
