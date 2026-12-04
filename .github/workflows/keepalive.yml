@@ -1,0 +1,20 @@
+name: keepalive
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  touch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Touch a file so scheduled runs are not disabled
+        run: |
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > last-alive.txt
+          git config user.name "pinger"
+          git config user.email "pinger@users.noreply.github.com"
+          git add last-alive.txt
+          git commit -m "keepalive" || exit 0
+          git push
