@@ -1,7 +1,7 @@
 name: keep-awake
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -21,6 +21,6 @@ jobs:
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "$url" || true)
             echo "attempt $i -> $code"
             if [ "$code" = "200" ]; then exit 0; fi
-            sleep 15
+            sleep 20
           done
           exit 1
