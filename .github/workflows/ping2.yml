@@ -1,0 +1,26 @@
+name: keep-awake-b
+on:
+  schedule:
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: keep-awake-b
+  cancel-in-progress: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping health and log the link state
+        run: |
+          set -u
+          url="https://ghai-bot-hosting-vip.onrender.com/health.json"
+          for i in 1 2 3; do
+            out=$(curl -s --max-time 30 "$url" || true)
+            echo "attempt $i -> $out"
+            case "$out" in *'"ok": true'*) exit 0;; esac
+            sleep 20
+          done
+          exit 1
