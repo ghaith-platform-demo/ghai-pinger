@@ -1,7 +1,11 @@
 name: keep-awake
+# Render's free plan puts a web service to sleep after ~15 minutes without traffic,
+# so the bot must be touched more often than that. GitHub can delay a scheduled run
+# by several minutes, so this fires every 10 minutes and stays short; ping2.yml is
+# the long-running backup that pings every 5 minutes for ~5h40m at a time.
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "*/10 * * * *"
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -11,15 +15,12 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 8
     steps:
-      - name: Keep the service awake for 5h40m
+      - name: Ping the bot
         run: |
           set -u
-          url="https://ghai-bot-hosting-vip.onrender.com/healthz"
-          end=$((SECONDS + 20400))
-          while [ $SECONDS -lt $end ]; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 40 "$url" || true)
+          for url in https://ghai-bot-hosting-vip.onrender.com/health.json https://ghai-bot-hosting-vip.onrender.com/; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 45 "$url" || true)
             echo "$(date -u +%H:%M:%S) $url -> $code"
-            sleep 300
           done
