@@ -1,7 +1,7 @@
 name: keep-awake-b
 on:
   schedule:
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+    - cron: "30 3,9,15,21 * * *"
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -11,16 +11,15 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
-      - name: Ping health and log the link state
+      - name: Keep the service awake for 5h40m
         run: |
           set -u
           url="https://ghai-bot-hosting-vip.onrender.com/health.json"
-          for i in 1 2 3; do
-            out=$(curl -s --max-time 30 "$url" || true)
-            echo "attempt $i -> $out"
-            case "$out" in *'"ok": true'*) exit 0;; esac
-            sleep 20
+          end=$((SECONDS + 20400))
+          while [ $SECONDS -lt $end ]; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 40 "$url" || true)
+            echo "$(date -u +%H:%M:%S) $url -> $code"
+            sleep 300
           done
-          exit 1
